@@ -1,6 +1,7 @@
 package com.timeserieswindowdataaggregation.processor;
 
 import com.timeserieswindowdataaggregation.configs.WindowConfig;
+import com.timeserieswindowdataaggregation.domain.aggregator.AggregatorFactoryImpl;
 import com.timeserieswindowdataaggregation.domain.models.Event;
 import com.timeserieswindowdataaggregation.domain.window.KeyState;
 import com.timeserieswindowdataaggregation.domain.window.WindowResult;
@@ -10,7 +11,7 @@ import java.util.concurrent.*;
 
 public class EventProcessorImpl implements EventProcessor{
     private final ExecutorService[] executors;
-    ConcurrentHashMap<String, KeyState> maps = new ConcurrentHashMap<>();
+    private final ConcurrentHashMap<String, KeyState> maps = new ConcurrentHashMap<>();
     private final WindowConfig windowConfig;
 
     public EventProcessorImpl(WindowConfig windowConfig) {
@@ -29,7 +30,7 @@ public class EventProcessorImpl implements EventProcessor{
     }
 
     private int executorIndex(String key) {
-        return Math.abs(key.hashCode()) % executors.length;
+        return (key.hashCode() & Integer.MAX_VALUE) % executors.length;
     }
 
     private void handleEvent(Event event) {
@@ -40,7 +41,7 @@ public class EventProcessorImpl implements EventProcessor{
     }
 
     private KeyState createKeyState(String k) {
-        return new KeyState(k, windowConfig);
+        return new KeyState(k, windowConfig, new AggregatorFactoryImpl(windowConfig.alpha()));
     }
 
     @Override

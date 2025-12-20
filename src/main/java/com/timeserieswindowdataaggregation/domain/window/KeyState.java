@@ -4,6 +4,7 @@ import com.timeserieswindowdataaggregation.configs.WindowConfig;
 import com.timeserieswindowdataaggregation.domain.aggregator.*;
 import com.timeserieswindowdataaggregation.domain.models.Event;
 import com.timeserieswindowdataaggregation.domain.models.Metric;
+import com.timeserieswindowdataaggregation.domain.models.WindowType;
 
 import java.util.*;
 
@@ -11,20 +12,30 @@ public class KeyState {
     private final String key;
     private final TreeMap<Long, WindowState> windows;
     private final WindowConfig windowConfig;
+    private final AggregatorFactory aggregatorFactory;
+    private long maxEventTimeSeen;
+    private final WindowAssigner windowAssigner;
 
-    public KeyState(String key, WindowConfig windowConfig) {
+    public KeyState(String key, WindowConfig windowConfig, AggregatorFactory aggregatorFactory) {
         this.key = key;
         this.windows = new TreeMap<>();
         this.windowConfig = windowConfig;
+        this.maxEventTimeSeen = 0;
+        this.windowAssigner = (windowConfig.windowType() == WindowType.SLIDING) ?
+                new SlidingWindowAssigner(windowConfig) :
+                new TumblingWindowAssigner(windowConfig);
+        this.aggregatorFactory = aggregatorFactory;
     }
 
     public void acceptEvent(Event event) {
         long t = event.eventTime();
 
-        if (t < System.currentTimeMillis() - windowConfig.allowedDelayMillis()) return;
+        // Log dropped events later
+        if (t < maxEventTimeSeen - windowConfig.allowedDelayMillis()) return;
 
-        List<Long> startTimes = computeWindowStartTimes(t);
+        List<Long> startTimes = windowAssigner.assignWindow(t);
 
+        maxEventTimeSeen = Math.max(maxEventTimeSeen, t);
         for (Long startTime : startTimes) {
             WindowState window = windows.computeIfAbsent(startTime, st -> createWindow(startTime));
 
@@ -43,41 +54,20 @@ public class KeyState {
     private Map<Metric, Aggregator> createAggregatorsForWindow() {
         Map<Metric, Aggregator> aggregators = new HashMap<>();
         for (Metric metric : windowConfig.metrics()) {
-            switch (metric) {
-                case COUNT -> aggregators.put(Metric.COUNT, new CountAggregator());
-                case SUM   -> aggregators.put(Metric.SUM, new SumAggregator());
-                case AVG   -> aggregators.put(Metric.AVG, new AvgAggregator());
-                case MIN   -> aggregators.put(Metric.MIN, new MinAggregator());
-                case MAX   -> aggregators.put(Metric.MAX, new MaxAggregator());
-                case EWMA -> aggregators.put(Metric.EWMA, new EwmaAggregator(windowConfig.alpha()));
-            }
+            aggregators.put(metric, aggregatorFactory.create(metric));
         }
 
         return aggregators;
     }
 
-    private List<Long> computeWindowStartTimes(long eventTime) {
-       List<Long> startTimes = new ArrayList<>();
-
-       long firstWindowStartTime = eventTime - windowConfig.windowSizeMillis() + windowConfig.slideMillis();
-       firstWindowStartTime = Math.max(firstWindowStartTime, 0);
-
-       for (long i = firstWindowStartTime; i <= eventTime; i += windowConfig.slideMillis()) {
-           startTimes.add(i);
-       }
-
-       return startTimes;
-    }
-
     public void removeExpiredWindows() {
-        long now = System.currentTimeMillis();
         Iterator<Map.Entry<Long, WindowState>> iterator = windows.entrySet().iterator();
 
         while (iterator.hasNext()) {
             Map.Entry<Long, WindowState> entry = iterator.next();
             WindowState window = entry.getValue();
 
-            if (window.getEndTime() + window.getAllowedDelay() < now) {
+            if (window.getEndTime() + window.getAllowedDelay() < maxEventTimeSeen) {
                 iterator.remove();
             }
         }

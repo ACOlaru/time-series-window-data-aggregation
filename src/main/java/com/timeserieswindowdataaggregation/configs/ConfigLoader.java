@@ -1,10 +1,10 @@
 package com.timeserieswindowdataaggregation.configs;
 
 import com.timeserieswindowdataaggregation.domain.models.Metric;
+import com.timeserieswindowdataaggregation.domain.models.WindowType;
 
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.InputStreamReader;
 import java.util.HashSet;
 import java.util.Properties;
 import java.util.Set;
@@ -25,7 +25,8 @@ public class ConfigLoader {
                         Long.parseLong(properties.getProperty("allowedDelay")),
                         metrics,
                         Double.parseDouble(properties.getProperty("alpha")),
-                        Integer.parseInt(properties.getProperty("workers"))
+                        Integer.parseInt(properties.getProperty("workers")),
+                        WindowType.valueOf(properties.getProperty("windowType"))
                 );
             }
         } catch (IOException e) {
@@ -40,7 +41,8 @@ public class ConfigLoader {
                 2000,           // allowed delay 2 seconds
                 Set.of(Metric.COUNT, Metric.AVG, Metric.MAX),
                 0.8,
-                2
+                2,
+                WindowType.SLIDING
         );
     }
 

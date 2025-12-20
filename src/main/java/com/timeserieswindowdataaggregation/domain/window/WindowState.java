@@ -12,12 +12,12 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 public class WindowState {
-    private String key;
+    private final String key;
     private final long startTime;
     private final long endTime;
     private final long allowedDelay;
-    private Map<Metric, Aggregator> window;
-    private Deque<Event> events = new ArrayDeque<>();
+    private final Map<Metric, Aggregator> window;
+    private final Deque<Event> events = new ArrayDeque<>();
 
     public WindowState(Map<Metric, Aggregator> window, String key, long startTime, long endTime, long allowedDelay) {
         this.key = key;

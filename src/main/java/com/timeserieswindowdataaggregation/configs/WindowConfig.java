@@ -1,6 +1,7 @@
 package com.timeserieswindowdataaggregation.configs;
 
 import com.timeserieswindowdataaggregation.domain.models.Metric;
+import com.timeserieswindowdataaggregation.domain.models.WindowType;
 
 import java.util.Set;
 
@@ -12,5 +13,6 @@ public record WindowConfig(
         long allowedDelayMillis,
         Set<Metric> metrics,
         double alpha,
-        int workers
+        int workers,
+        WindowType windowType
 ) {}
