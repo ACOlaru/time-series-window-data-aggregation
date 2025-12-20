@@ -1,7 +1,7 @@
-# Sliding Window Metrics Processor
+# Time Window Metrics Processor
 
 ## Overview
-This project implements a **sliding window metrics processor**. It calculates various metrics (MAX, MIN, AVG, COUNT, EWMA) over time-based windows for multiple keys. The system supports **overlapping windows** and handles late or out-of-order events based on a configurable allowed delay.
+This project implements a **time window metrics processor**. It calculates various metrics (MAX, MIN, AVG, COUNT, EWMA) over time-based windows for multiple keys. The system supports **overlapping windows** and handles late or out-of-order events based on a configurable allowed delay.
 
 The processor is useful for scenarios like:
 - Real-time monitoring of sensor or application metrics
@@ -15,11 +15,11 @@ The processor is useful for scenarios like:
 - **Tumbling Windows**: Compute metrics over separated windows.
 - **Multi-Key Support**: Each key is processed independently.
 - **Metrics Computed**:
-    - `MAX` – Maximum value in the window
-    - `MIN` – Minimum value in the window
-    - `AVG` – Average of values in the window
-    - `COUNT` – Number of events in the window
-    - `EWMA` – Exponentially Weighted Moving Average
+  - `MAX` – Maximum value in the window
+  - `MIN` – Minimum value in the window
+  - `AVG` – Average of values in the window
+  - `COUNT` – Number of events in the window
+  - `EWMA` – Exponentially Weighted Moving Average
 - **Late Event Handling**: Events arriving after the allowed delay are ignored.
 
 ---
