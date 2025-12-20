@@ -1,5 +1,6 @@
 package com.timeserieswindowdataaggregation;
 
+import com.timeserieswindowdataaggregation.configs.ConfigLoader;
 import com.timeserieswindowdataaggregation.configs.WindowConfig;
 import com.timeserieswindowdataaggregation.domain.models.Event;
 import com.timeserieswindowdataaggregation.domain.models.Metric;
@@ -13,15 +14,9 @@ import java.util.UUID;
 public class Main {
     public static void main(String[] args) throws InterruptedException {
 
-        WindowConfig config = new WindowConfig(
-                5000,           // window size 5 seconds
-                1000,           // slide 1 second → sliding window
-                2000,           // allowed delay 2 seconds
-                Set.of(Metric.COUNT, Metric.AVG, Metric.MAX),
-                0.8
-        );
+        WindowConfig config = ConfigLoader.load();
 
-        EventProcessorImpl processor = new EventProcessorImpl(2, config);
+        EventProcessorImpl processor = new EventProcessorImpl(config);
 
         long startTime = System.currentTimeMillis();
 

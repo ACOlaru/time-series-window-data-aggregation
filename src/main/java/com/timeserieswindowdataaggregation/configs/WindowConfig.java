@@ -11,5 +11,6 @@ public record WindowConfig(
         long slideMillis,
         long allowedDelayMillis,
         Set<Metric> metrics,
-        double alpha
+        double alpha,
+        int workers
 ) {}

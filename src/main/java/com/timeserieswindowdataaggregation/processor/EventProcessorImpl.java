@@ -13,11 +13,11 @@ public class EventProcessorImpl implements EventProcessor{
     ConcurrentHashMap<String, KeyState> maps = new ConcurrentHashMap<>();
     private final WindowConfig windowConfig;
 
-    public EventProcessorImpl(int workerCount, WindowConfig windowConfig) {
-        this.executors = new ExecutorService[workerCount];
+    public EventProcessorImpl(WindowConfig windowConfig) {
+        this.executors = new ExecutorService[windowConfig.workers()];
         this.windowConfig = windowConfig;
 
-        for (int i = 0; i < workerCount; i++) {
+        for (int i = 0; i < windowConfig.workers(); i++) {
             executors[i] = Executors.newSingleThreadExecutor();
         }
     }
